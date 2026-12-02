@@ -1,0 +1,6 @@
+{
+  "name": "PayPak Wallet",
+  "description": "Mobile wallet UI prototype for peer-to-peer transfers, balance tracking, and detailed transaction receipts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

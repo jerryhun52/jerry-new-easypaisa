@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#00A859" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>PayPak Wallet — Mobile Version</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #00A859;
+      --green-bright: #00B156;
+      --green-dark: #008C49;
+      --ink: #1A1F24;
+      --muted: #5A6470;
+      --border: #E5E9EC;
+      --bg: #F7F8FA;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #E9EFEA;
+      color: var(--ink);
+      overscroll-behavior: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    .top-strip {
+      height: 6px;
+      width: 100%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Home Screen */
+    .home-pad {
+      padding: 10px 16px 76px;
+    }
+
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .user-greet {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn-44 {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn-44:active {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #E6E9ED;
+      border-radius: 999px;
+      padding: 6px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    }
+
+    .search-pill input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      margin: 0 -16px 12px;
+      padding: 0 16px 2px;
+      scrollbar-width: none;
+    }
+
+    .carousel::-webkit-scrollbar { display: none; }
+
+    .wallet-card {
+      min-width: 268px;
+      width: 78%;
+      flex-shrink: 0;
+      border-radius: 20px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #A6ECC0 0%, #98E7B4 50%, #87DFAA 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .borrow-card {
+      min-width: 210px;
+      width: 62%;
+      flex-shrink: 0;
+      border-radius: 22px;
+      padding: 18px;
+      background: linear-gradient(135deg, #F7E99D 0%, #F3DC82 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .upgrade-btn {
+      background: rgba(107, 168, 128, 0.9);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #46514B;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      width: fit-content;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .balance-text {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #161B20;
+    }
+
+    .plus-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1.8px solid #161B20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .hide-bal-btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #2D3D34;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tile-btn {
+      background: #fff;
+      border: 1px solid #EEF1F4;
+      border-radius: 16px;
+      padding: 10px 6px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: transform 0.12s ease;
+    }
+
+    .tile-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tile-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #232A31;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 4px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #CBD5DF;
+    }
+
+    .dot.active {
+      background: var(--green);
+    }
+
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid #E6E9ED;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 15;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      color: #3B444E;
+      font-size: 11px;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      width: 12px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    /* Subscreen Headers */
+    .sub-header {
+      background: #fff;
+      padding: 16px 16px 12px;
+    }
+
+    .top-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .back-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+
+    .help-box {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+    }
+
+    .page-h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 14px;
+      color: var(--ink);
+    }
+
+    .underline-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .underline-tab {
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #5E6873;
+      border-bottom: 2.5px solid transparent;
+    }
+
+    .underline-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--green);
+    }
+
+    /* Favourites */
+    .fav-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 0 8px;
+      scrollbar-width: none;
+    }
+
+    .fav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 72px;
+      flex-shrink: 0;
+    }
+
+    .fav-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: 1px solid #E6E9ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 500;
+      background: #F4F5F7;
+    }
+
+    .fav-avatar.selected {
+      border: 2px solid var(--green);
+      box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.16);
+    }
+
+    .fav-name {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.25;
+      color: #1F262D;
+    }
+
+    .mode-switch {
+      margin-top: 22px;
+      padding: 4px;
+      border: 1px solid #DFE4E8;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #fff;
+    }
+
+    .mode-btn {
+      min-height: 42px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #3C4650;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mode-btn.active {
+      background: #C4EBD1;
+      color: #142019;
+    }
+
+    .pill-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 50px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid #DCE1E7;
+      background: #fff;
+    }
+
+    .pill-input-wrap:focus-within {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.14);
+    }
+
+    .pill-input-wrap input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .primary-pill-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 999px;
+      background: var(--green-bright);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .primary-pill-btn:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    /* Bottom Sheet */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-body {
+      width: 100%;
+      background: #fff;
+      border-radius: 28px 28px 0 0;
+      padding: 16px 20px 30px;
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .sheet-card {
+      background: #fff;
+      border: 1px solid #ECEFF3;
+      border-radius: 18px;
+      padding: 20px 12px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1E242B;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Keypad */
+    .keypad {
+      background: #1F2125;
+      padding: 12px 10px calc(14px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .key-btn {
+      height: 48px;
+      border-radius: 999px;
+      background: #35373C;
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:active {
+      background: #4D5159;
+    }
+
+    .key-btn.alt {
+      background: #2B3748;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .key-btn.ok {
+      background: var(--green);
+      font-size: 18px;
+    }
+
+    /* Confirm cards */
+    .card-box {
+      background: #fff;
+      border: 1px solid #E8ECF0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Animations matching reference video */
+    .perspective-800 { perspective: 800px; }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .caret-bar {
+      width: 2px;
+      height: 48px;
+      background: var(--green);
+      animation: caretBlink 1s infinite;
+    }
+
+    @keyframes coinSpinY {
+      0% { transform: rotateY(0deg); filter: brightness(1); }
+      25% { filter: brightness(1.42); }
+      50% { transform: rotateY(180deg); filter: brightness(1); }
+      75% { filter: brightness(1.42); }
+      100% { transform: rotateY(360deg); filter: brightness(1); }
+    }
+
+    @keyframes planePass {
+      0% { transform: translate(-64px, 16px) scale(0.7) rotate(-14deg); opacity: 0; }
+      20% { opacity: 0.95; }
+      55% { transform: translate(68px, -24px) scale(1.02) rotate(10deg); opacity: 1; }
+      82% { opacity: 0; }
+      100% { transform: translate(78px, -28px) scale(1) rotate(12deg); opacity: 0; }
+    }
+
+    @keyframes coinFlipCheck {
+      0% { transform: rotateY(0deg); }
+      45% { transform: rotateY(90deg) scale(1.04); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    @keyframes planeExit {
+      0% { transform: translate(-10px, 6px) scale(0.6) rotate(-10deg); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(76px, -26px) scale(1.05) rotate(8deg); opacity: 0; }
+    }
+
+    @keyframes ticksBurst {
+      0% { transform: scale(0.35); opacity: 0; }
+      55% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .coin-spin { transform-style: preserve-3d; animation: coinSpinY 1.35s linear infinite; }
+    .plane-pass { animation: planePass 1.6s ease-in-out infinite; }
+    .coin-flip { transform-style: preserve-3d; animation: coinFlipCheck 0.55s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .plane-exit { animation: planeExit 0.65s ease-out forwards; }
+    .ticks-burst { transform-origin: center center; animation: ticksBurst 0.45s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+    /* Bottom Action Row (Success & Receipt) */
+    .bottom-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px calc(22px + env(safe-area-inset-bottom));
+      background: #fff;
+    }
+
+    .outline-pill {
+      flex: 1;
+      height: 48px;
+      border-radius: 999px;
+      border: 1.5px solid var(--green);
+      background: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .outline-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 1.5px solid var(--green);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A1F24;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: none;
+      white-space: nowrap;
+      z-index: 60;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- 1. HOME SCREEN -->
+    <section id="screen-home" class="screen active">
+      <div class="scroll-area home-pad">
+        <div class="home-header">
+          <div class="user-greet">
+            <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="22" r="20" fill="#0B0F13" />
+              <circle cx="22" cy="22" r="14.5" stroke="#00C46A" stroke-width="2.4" />
+              <path d="M15.5 22.3L19.8 26.5L28.8 17.5" stroke="#00C46A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Hey There 👋</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="icon-btn-44" onclick="showToast('No new notifications')" aria-label="Notifications">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1F24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn-44" onclick="openProfileModal()" aria-label="Account Profile">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#D9383A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-pill">
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="20" fill="#E6F9EE" />
+            <circle cx="20" cy="21" r="13" fill="#00A859" />
+            <rect x="12" y="15" width="16" height="10" rx="5" fill="#12181E" />
+            <circle cx="16.5" cy="20" r="1.8" fill="#52F29D" />
+            <circle cx="23.5" cy="20" r="1.8" fill="#52F29D" />
+            <path d="M20 5V8.5" stroke="#00A859" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="20" cy="4.5" r="2" fill="#F2C94C" />
+          </svg>
+          <input id="home-search" type="text" placeholder="Search or Ask PayPak" />
+        </div>
+
+        <div class="carousel">
+          <div class="wallet-card">
+            <div class="card-top-row">
+              <svg width="74" height="60" viewBox="0 0 96 76" fill="none">
+                <rect x="14" y="24" width="54" height="38" rx="10" fill="#0EA65A" />
+                <path d="M14 31C14 26.6 17.6 23 22 23H60C64.4 23 68 26.6 68 31V33H14V31Z" fill="#0C9E55" />
+                <rect x="50" y="38" width="22" height="12" rx="6" fill="#087E42" />
+                <circle cx="56" cy="44" r="2.5" fill="#E8F9EE" />
+                <circle cx="48" cy="18" r="10.5" fill="#EED28C" stroke="#C69D4B" stroke-width="1.5" />
+                <text x="48" y="22" text-anchor="middle" fill="#0A7A40" font-size="11" font-weight="800">P</text>
+                <circle cx="31" cy="36" r="10" fill="#EED28C" stroke="#C69D4B" stroke-width="1.5" />
+                <text x="31" y="40" text-anchor="middle" fill="#0A7A40" font-size="11" font-weight="800">P</text>
+                <circle cx="46" cy="54" r="10" fill="#EED28C" stroke="#C69D4B" stroke-width="1.5" />
+                <text x="46" y="58" text-anchor="middle" fill="#0A7A40" font-size="11" font-weight="800">P</text>
+              </svg>
+              <button type="button" class="upgrade-btn" onclick="showToast('PayPak Pro Account Active')">Upgrade</button>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:600;color:#182026;margin-top:8px;">PayPak Account ⌄</div>
+              <div class="tier-badge">👑 Pro</div>
+            </div>
+            <div>
+              <div class="balance-row">
+                <span id="home-balance" class="balance-text tabular">Rs. 708.23</span>
+                <button type="button" class="plus-circle" onclick="addDemoBalance(500)" title="Add Rs. 500">+</button>
+              </div>
+              <button type="button" class="hide-bal-btn" onclick="toggleHideBalance()">
+                <span id="hide-bal-label">Hide Balance</span>
+                <span>👁</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="borrow-card" onclick="showToast('Instant credit up to Rs. 50,000')">
+            <svg width="74" height="60" viewBox="0 0 96 76" fill="none">
+              <rect x="22" y="20" width="48" height="28" rx="4" transform="rotate(-6 22 20)" fill="#1DC973" />
+              <rect x="26" y="15" width="48" height="28" rx="4" fill="#A5EBBF" stroke="#13A55C" stroke-width="1.5" />
+              <circle cx="64" cy="48" r="12" fill="#EED28C" stroke="#C5A049" stroke-width="1.5" />
+              <path d="M64 53V43M64 43L60 47M64 43L68 47" stroke="#0C8C4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div style="font-size:16px;font-weight:600;color:#182026;">Borrow Money</div>
+            <div>
+              <div style="font-size:21px;font-weight:800;color:#161B20;">Get up to Rs. 50k</div>
+              <div style="font-size:12px;color:#4B4429;margin-top:4px;">Instant loan within minutes</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-title">More with PayPak</div>
+
+        <div class="tile-grid">
+          <button type="button" class="tile-btn" onclick="openSendSheet()">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <line x1="7" y1="15" x2="13" y2="15" stroke="#00B156" stroke-width="2" stroke-linecap="round" />
+              <line x1="5" y1="20" x2="12" y2="20" stroke="#00B156" stroke-width="2" stroke-linecap="round" />
+              <line x1="7" y1="25" x2="13" y2="25" stroke="#00B156" stroke-width="2" stroke-linecap="round" />
+              <path d="M15 11.5L33 20L15 28.5L18.5 20L15 11.5Z" stroke="#1F262D" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+            <span class="tile-label">Send Money</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Bill Payment module')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <path d="M13 8H27C28.1 8 29 8.9 29 10V15H25V31L22 29L19 31L16 29L13 31V8Z" stroke="#1F262D" stroke-width="2" stroke-linejoin="round" />
+              <path d="M20.5 13L17.5 18.5H21L19.5 23L23.5 17H20L20.5 13Z" fill="#00B156" />
+            </svg>
+            <span class="tile-label">Bill Payment</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Mobile Loads & Packages')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <rect x="11" y="7" width="15" height="26" rx="2.5" stroke="#1F262D" stroke-width="2" />
+              <path d="M24 15L30.5 18.5V25.5L24 29L17.5 25.5V18.5L24 15Z" fill="#E6F9EE" stroke="#00B156" stroke-width="2" />
+            </svg>
+            <span class="tile-label">Loads &amp; Packages</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Term Deposit savings')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <path d="M14 14C14 12 15.5 10 18 10C20.5 10 22 12 22 14L25 18C26.5 20.5 27 25 25 28C23.5 30 21 31 18 31C15 31 12.5 30 11 28C9 25 9.5 20.5 11 18L14 14Z" stroke="#1F262D" stroke-width="2" />
+              <circle cx="27" cy="21" r="5" fill="#E6F9EE" stroke="#00B156" stroke-width="2" />
+            </svg>
+            <span class="tile-label">Term Deposit</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Quick Cash facility')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <rect x="19" y="8" width="10" height="13" rx="2" fill="#E6F9EE" stroke="#00B156" stroke-width="2" />
+              <path d="M11 20H16L18 12.5C18.5 11.2 20 11.2 20.5 12.5V19H26.5C27.9 19 29 20.1 29 21.5V27.5C29 29.4 27.4 31 25.5 31H15C13 31 11 29.5 11 27V20Z" stroke="#1F262D" stroke-width="2" />
+            </svg>
+            <span class="tile-label">Quick Cash</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Protection & Insurance')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <path d="M8 21C8 14.4 13.4 9 20 9C26.6 9 32 14.4 32 21H8Z" stroke="#1F262D" stroke-width="2" stroke-linejoin="round" />
+              <path d="M20 9V27.5C20 29.4 18.4 31 16.5 31C14.6 31 13.5 29.6 13.5 28.5" stroke="#1F262D" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span class="tile-label">Insurance</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Rs. 1 Reward Draw')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="22" r="10.5" fill="#E6F9EE" stroke="#00A859" stroke-width="2.5" />
+              <circle cx="20" cy="22" r="7.5" fill="#00A859" />
+              <text x="20" y="25" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">RS</text>
+              <rect x="13" y="7" width="14" height="6" rx="2" fill="#F2C94C" />
+              <text x="20" y="12" text-anchor="middle" fill="#1F262D" font-size="5.5" font-weight="800">WIN</text>
+            </svg>
+            <span class="tile-label">Rs. 1 Game</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="showToast('Gift Vouchers')">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <rect x="8" y="12" width="24" height="16" rx="3" stroke="#1F262D" stroke-width="2" />
+              <line x1="22" y1="13" x2="22" y2="27" stroke="#1F262D" stroke-width="1.6" stroke-dasharray="2.5 2.5" />
+              <line x1="13" y1="18" x2="18.5" y2="18" stroke="#00B156" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span class="tile-label">Vouchers</span>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openSendSheet()">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <circle cx="12" cy="12" r="2.2" stroke="#1F262D" stroke-width="1.8" />
+              <circle cx="20" cy="12" r="2.2" stroke="#1F262D" stroke-width="1.8" />
+              <circle cx="28" cy="12" r="2.2" stroke="#00B156" stroke-width="1.8" />
+              <circle cx="12" cy="20" r="2.2" stroke="#1F262D" stroke-width="1.8" />
+              <circle cx="20" cy="20" r="2.2" stroke="#1F262D" stroke-width="1.8" />
+              <circle cx="28" cy="20" r="2.2" stroke="#00B156" stroke-width="1.8" />
+              <circle cx="12" cy="28" r="2.2" stroke="#1F262D" stroke-width="1.8" />
+              <circle cx="20" cy="28" r="2.2" stroke="#1F262D" stroke-width="1.8" />
+              <circle cx="28" cy="28" r="2.2" stroke="#00B156" stroke-width="1.8" />
+            </svg>
+            <span class="tile-label">See All</span>
+          </button>
+        </div>
+
+        <div class="dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+        </div>
+
+        <div id="recent-list-wrap" style="margin-top:12px;"></div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button type="button" class="nav-item active" onclick="showToast('Home')"><span>🏠</span><span>Home</span></button>
+        <button type="button" class="nav-item" onclick="showToast('Virtual PayPak Card')"><span>💳</span><span>Cards</span></button>
+        <button type="button" class="nav-item" onclick="openSendSheet()"><span>⛶</span><span>Pay</span></button>
+        <button type="button" class="nav-item" onclick="showToast('Cashback & Offers')"><span>🏷</span><span>Promotions</span></button>
+        <button type="button" class="nav-item" onclick="showToast('PayPak Pro Member')"><span>👑</span><span>Pro</span></button>
+      </nav>
+    </section>
+
+    <!-- 2. TRANSFER SCREEN -->
+    <section id="screen-transfer" class="screen" style="background:#fff;">
+      <div class="sub-header">
+        <div class="top-btn-row">
+          <button type="button" class="back-box" onclick="goScreen('home')" aria-label="Back">‹</button>
+          <button type="button" class="help-box" onclick="showToast('Enter account number & receiver name')">Help</button>
+        </div>
+        <h1 id="transfer-title" class="page-h1">PayPak Transfer</h1>
+      </div>
+
+      <div class="underline-tabs">
+        <button type="button" id="tab-send" class="underline-tab active" onclick="setTransferTab('send')">Send Money</button>
+        <button type="button" id="tab-history" class="underline-tab" onclick="setTransferTab('history')">History</button>
+      </div>
+
+      <div id="transfer-send-pane" class="scroll-area" style="padding:20px 16px 28px;display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <span style="font-size:14px;font-weight:700;">My PayPak Favourites</span>
+          <span style="font-size:13px;font-weight:700;">See All</span>
+        </div>
+
+        <div id="favourites-row" class="fav-row"></div>
+
+        <div class="mode-switch">
+          <button type="button" id="mode-mobile" class="mode-btn active" onclick="setInputMode('mobile')">👤 Mobile No.</button>
+          <button type="button" id="mode-digital" class="mode-btn" onclick="setInputMode('digital')">💳 Digital Account No.</button>
+        </div>
+
+        <div style="margin-top:20px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#5A6470;margin:0 0 6px 4px;">Receiver Mobile / Account Number</label>
+          <div class="pill-input-wrap">
+            <span>🔍</span>
+            <input id="input-account" type="tel" placeholder="Enter or Select Receiver Number" oninput="validateTransferInputs()" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#5A6470;margin:0 0 6px 4px;">Receiver Name</label>
+          <div class="pill-input-wrap">
+            <span style="color:var(--green);">👤</span>
+            <input id="input-name" type="text" placeholder="Enter Receiver Name" oninput="validateTransferInputs()" />
+          </div>
+        </div>
+
+        <div style="margin-top:auto;padding-top:28px;">
+          <button type="button" id="btn-transfer-next" class="primary-pill-btn" disabled onclick="goScreen('amount')">Next →</button>
+        </div>
+      </div>
+
+      <div id="transfer-history-pane" class="scroll-area" style="display:none;padding:16px;"></div>
+    </section>
+
+    <!-- 3. ENTER AMOUNT SCREEN -->
+    <section id="screen-amount" class="screen">
+      <div class="sub-header" style="border-bottom:1px solid #EBEEF2;padding-bottom:16px;">
+        <button type="button" class="back-box" onclick="goScreen('transfer')" aria-label="Back">‹</button>
+        <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <h1 class="page-h1" style="margin-top:0;">Enter Amount</h1>
+            <p id="amount-pay-to" style="font-size:14px;color:#3B444E;margin-top:4px;"></p>
+          </div>
+          <div style="width:48px;height:48px;border-radius:999px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;background:#fff;flex-shrink:0;">
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+              <rect x="3" y="3" width="34" height="34" rx="11" fill="#141C22" />
+              <path d="M12.5 29V11H21.4C25.4 11 28 13.3 28 16.9C28 20.5 25.4 22.8 21.4 22.8H16.6V29H12.5Z" fill="#fff" />
+              <path d="M16.6 14.4V19.4H21C22.9 19.4 24.1 18.4 24.1 16.9C24.1 15.4 22.9 14.4 21 14.4H16.6Z" fill="#141C22" />
+              <path d="M21.5 25.6H28.5C29.6 25.6 30.5 26.5 30.5 27.6C30.5 28.7 29.6 29.6 28.5 29.6H19.5" stroke="#00C46A" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 20px;">
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span style="font-size:20px;font-weight:700;transform:translateY(-16px);">Rs.</span>
+          <span class="caret-bar" style="align-self:center;"></span>
+          <span id="amount-display" class="tabular" style="font-size:52px;font-weight:700;line-height:1;color:#8C95A0;">0</span>
+        </div>
+
+        <div style="margin-top:18px;font-size:14px;">
+          <span style="font-weight:500;">My Balance: </span>
+          <span id="amount-balance" class="tabular" style="font-weight:700;color:var(--green);">Rs. 708.23</span>
+        </div>
+
+        <p id="amount-error" style="display:none;color:#DC2626;font-size:12px;font-weight:600;margin-top:8px;"></p>
+
+        <div style="margin-top:18px;width:100%;max-width:260px;">
+          <button type="button" id="btn-show-msg" onclick="toggleMsgField()" style="width:100%;padding:10px 14px;border-radius:12px;background:#E8F5ED;color:#355A44;font-size:14px;font-weight:600;">+ Add a Message</button>
+          <input id="input-msg" type="text" placeholder="Write a note (optional)" style="display:none;width:100%;padding:10px 12px;border-radius:12px;border:1px solid #D4E6DA;font-size:14px;outline:none;background:#fff;" />
+        </div>
+
+        <div style="margin-top:22px;width:100%;max-width:310px;">
+          <button type="button" id="btn-amount-next" class="primary-pill-btn" disabled onclick="goToConfirm()">Next</button>
+        </div>
+      </div>
+
+      <div class="keypad">
+        <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+        <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+        <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+        <button type="button" class="key-btn alt">–</button>
+        <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+        <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+        <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+        <button type="button" class="key-btn alt" onclick="clearAmount()">CLR</button>
+        <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+        <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+        <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+        <button type="button" class="key-btn alt" onclick="backspaceAmount()">⌫</button>
+        <button type="button" class="key-btn alt" onclick="pressKey('00')">00</button>
+        <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+        <button type="button" class="key-btn alt" onclick="pressKey('.')">.</button>
+        <button type="button" id="key-ok" class="key-btn ok" onclick="goToConfirm()">✓</button>
+      </div>
+    </section>
+
+    <!-- 4. CONFIRM TRANSACTION SCREEN -->
+    <section id="screen-confirm" class="screen">
+      <div class="sub-header" style="border-bottom:1px solid #ECEFF2;padding-bottom:16px;">
+        <button type="button" class="back-box" onclick="goScreen('amount')" aria-label="Back">‹</button>
+        <h1 class="page-h1">Confirm Transaction</h1>
+      </div>
+
+      <div class="scroll-area" style="padding:18px 16px 28px;display:flex;flex-direction:column;gap:18px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Pay From</div>
+          <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <svg width="42" height="34" viewBox="0 0 96 76" fill="none">
+                <rect x="14" y="24" width="54" height="38" rx="10" fill="#0EA65A" />
+                <circle cx="46" cy="40" r="10" fill="#EED28C" />
+                <text x="46" y="44" text-anchor="middle" fill="#0A7A40" font-size="11" font-weight="800">P</text>
+              </svg>
+              <div>
+                <div style="font-size:14px;font-weight:600;">PayPak Wallet</div>
+                <div id="confirm-balance" class="tabular" style="font-size:14px;font-weight:700;margin-top:2px;">Balance: Rs. 708.23</div>
+              </div>
+            </div>
+            <span style="font-size:14px;font-weight:600;color:var(--green);">Change ⌄</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Pay To</div>
+          <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:46px;height:46px;border-radius:999px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;">
+                <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                  <rect x="3" y="3" width="34" height="34" rx="11" fill="#141C22" />
+                  <path d="M12.5 29V11H21.4C25.4 11 28 13.3 28 16.9C28 20.5 25.4 22.8 21.4 22.8H16.6V29H12.5Z" fill="#fff" />
+                  <path d="M16.6 14.4V19.4H21C22.9 19.4 24.1 18.4 24.1 16.9C24.1 15.4 22.9 14.4 21 14.4H16.6Z" fill="#141C22" />
+                  <path d="M21.5 25.6H28.5C29.6 25.6 30.5 26.5 30.5 27.6C30.5 28.7 29.6 29.6 28.5 29.6H19.5" stroke="#00C46A" stroke-width="3.2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <div id="confirm-receiver-name" style="font-size:16px;font-weight:700;"></div>
+                <div id="confirm-receiver-num" class="tabular" style="font-size:14px;color:#3B444E;margin-top:2px;"></div>
+              </div>
+            </div>
+            <span style="color:var(--green);font-size:20px;">✓</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Payment Summary</div>
+          <div class="card-box" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:15px;">
+              <span>Transfer Amount</span>
+              <span id="confirm-amt" class="tabular" style="font-weight:500;"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:15px;">
+              <span>Fee (including tax)</span>
+              <span style="font-weight:500;">Free</span>
+            </div>
+            <div style="border-top:1px solid #ECEFF2;padding-top:12px;display:flex;justify-content:space-between;font-size:18px;font-weight:700;">
+              <span>Total Amount</span>
+              <span id="confirm-total" class="tabular"></span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="card-box" onclick="toggleFavCheck()" style="display:flex;align-items:center;gap:12px;text-align:left;">
+          <div id="fav-checkbox" style="width:22px;height:22px;border-radius:6px;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">Favourite Contact</div>
+            <div style="font-size:12px;color:#5E6873;margin-top:2px;">Favourite this recipient for quicker payments.</div>
+          </div>
+        </button>
+
+        <button type="button" class="primary-pill-btn" style="height:52px;font-size:16px;margin-top:4px;" onclick="startSendTransaction()">Send Now</button>
+      </div>
+
+      <div id="loading-overlay" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.25);align-items:center;justify-content:center;z-index:50;">
+        <div style="background:#fff;border-radius:16px;padding:16px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,0.18);">
+          <div style="width:26px;height:26px;border-radius:999px;border:3px solid rgba(0,168,89,0.25);border-top-color:var(--green);animation:spinSlow 0.8s linear infinite;"></div>
+          <span style="font-size:14px;font-weight:500;color:#3B444E;">Loading, please wait...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SENDING ANIMATION SCREEN -->
+    <section id="screen-sending" class="screen" style="background:#F8F9FA;">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:70px;">
+        <div class="perspective-800" style="position:relative;width:168px;height:168px;display:flex;align-items:center;justify-content:center;">
+          <div class="plane-pass" style="position:absolute;z-index:10;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M2.5 11.5L21 4L14.5 20L11 13.5L2.5 11.5Z" fill="#00B156" />
+            </svg>
+          </div>
+          <div class="coin-spin" style="position:relative;width:110px;height:110px;z-index:20;">
+            <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;">
+              <circle cx="50" cy="50" r="46" fill="#E1BD67" stroke="#B58932" stroke-width="2.5" />
+              <circle cx="50" cy="50" r="38.5" fill="none" stroke="#F8E7B6" stroke-opacity="0.65" stroke-width="1.5" />
+              <path d="M38 71V30H53.5C61.2 30 66.2 34.4 66.2 41.2C66.2 48 61.2 52.5 53.5 52.5H45.8V71H38Z" fill="#00B156" />
+              <path d="M45.8 36.8V45.8H52.8C56.4 45.8 58.6 44 58.6 41.2C58.6 38.4 56.4 36.8 52.8 36.8H45.8Z" fill="#E8C87A" />
+              <path d="M34 75.5C43 80.5 57 80.5 66 75.5" stroke="#00B156" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transform:rotateY(180deg);">
+              <circle cx="50" cy="50" r="46" fill="#E1BD67" stroke="#B58932" stroke-width="2.5" />
+              <circle cx="50" cy="50" r="38.5" fill="none" stroke="#F8E7B6" stroke-opacity="0.65" stroke-width="1.5" />
+              <path d="M38 71V30H53.5C61.2 30 66.2 34.4 66.2 41.2C66.2 48 61.2 52.5 53.5 52.5H45.8V71H38Z" fill="#00B156" />
+              <path d="M45.8 36.8V45.8H52.8C56.4 45.8 58.6 44 58.6 41.2C58.6 38.4 56.4 36.8 52.8 36.8H45.8Z" fill="#E8C87A" />
+              <path d="M34 75.5C43 80.5 57 80.5 66 75.5" stroke="#00B156" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+        <h1 style="font-size:22px;font-weight:700;margin-top:8px;">Sending Money</h1>
+        <p style="font-size:14px;color:var(--muted);margin-top:6px;">Please wait</p>
+      </div>
+    </section>
+
+    <!-- 6. SUCCESS SCREEN -->
+    <section id="screen-success" class="screen" style="background:linear-gradient(180deg, #CCF5DE 0%, #ECFAF2 48%, #FFFFFF 100%);">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;">
+        <div class="perspective-800" style="position:relative;width:200px;height:168px;display:flex;align-items:center;justify-content:center;">
+          <div id="success-plane" style="display:none;position:absolute;z-index:10;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M2.5 11.5L21 4L14.5 20L11 13.5L2.5 11.5Z" fill="#00B156" /></svg>
+          </div>
+          <div id="success-coin" style="position:relative;width:108px;height:108px;transform-style:preserve-3d;">
+            <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;">
+              <circle cx="50" cy="50" r="46" fill="#E1BD67" stroke="#B58932" stroke-width="2.2" />
+              <path d="M38 71V30H53.5C61.2 30 66.2 34.4 66.2 41.2C66.2 48 61.2 52.5 53.5 52.5H45.8V71H38Z" fill="#00B156" />
+              <path d="M45.8 36.8V45.8H52.8C56.4 45.8 58.6 44 58.6 41.2C58.6 38.4 56.4 36.8 52.8 36.8H45.8Z" fill="#E8C87A" />
+              <path d="M34 75.5C43 80.5 57 80.5 66 75.5" stroke="#00B156" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transform:rotateY(180deg);">
+              <circle cx="50" cy="50" r="46" fill="#DFBA63" stroke="#BD933A" stroke-width="2" />
+              <path d="M29 50.5L43.5 65L72 36.5" stroke="#00B156" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <img id="success-badge-img" src="/assets/aistudio/success_badge_transparent.png" alt="Transaction Successful" style="display:none;width:160px;height:160px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,168,89,0.12));" />
+        </div>
+
+        <div id="success-amt" class="tabular" style="margin-top:16px;font-size:32px;font-weight:800;">Rs. 0.00</div>
+        <div style="margin-top:6px;font-size:15px;color:var(--muted);font-weight:500;">Successfully Sent to</div>
+
+        <div style="margin-top:26px;width:64px;height:64px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,0.06);display:flex;align-items:center;justify-content:center;">
+          <img src="/assets/aistudio/Refined_Charcoal_and_Green_E-Mark_4a68c0fa.webp" alt="Easypaisa" style="width:38px;height:38px;object-fit:contain;border-radius:999px;" />
+        </div>
+
+        <div id="success-name" style="margin-top:14px;font-size:18px;font-weight:700;"></div>
+        <div id="success-num" class="tabular" style="margin-top:4px;font-size:16px;color:#3B444E;font-weight:500;"></div>
+      </div>
+
+      <div class="bottom-actions">
+        <button type="button" class="outline-pill" onclick="goScreen('home')">Back to home</button>
+        <button type="button" class="outline-circle" onclick="shareReceipt()" aria-label="Share">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E242B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+        <button type="button" class="outline-circle" onclick="goScreen('receipt')" aria-label="View Transaction">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E242B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. RECEIPT SCREEN -->
+    <section id="screen-receipt" class="screen" style="background:#E5F6EB;">
+      <div class="scroll-area" style="padding:12px;">
+        <div style="background:#fff;border-radius:18px;padding:18px 18px;box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+          <div style="text-align:center;">
+            <svg width="64" height="64" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" fill="#DFBA63" stroke="#BD933A" stroke-width="2" />
+              <path d="M29 50.5L43.5 65L72 36.5" stroke="#00B156" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <h1 style="font-size:20px;font-weight:700;margin-top:8px;">Transaction Successful</h1>
+            <p style="font-size:13px;color:var(--muted);margin-top:2px;">Money has been sent</p>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #ECEFF2;margin:10px 0;" />
+
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Transaction ID</span><span id="rec-id" class="mono tabular" style="font-weight:500;"></span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Date &amp; Time</span><span id="rec-date" class="tabular" style="font-weight:500;"></span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Funding Source</span><span style="font-weight:500;">PayPak Wallet Account</span></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #ECEFF2;margin:10px 0;" />
+
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Sent to</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Name</span><span id="rec-to-name" style="font-weight:500;"></span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Account Number</span><span id="rec-to-num" class="tabular" style="font-weight:500;"></span></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #ECEFF2;margin:10px 0;" />
+
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Sent by</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Name</span><span id="rec-from-name" style="font-weight:500;"></span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Account Number</span><span id="rec-from-num" class="tabular" style="font-weight:500;"></span></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #ECEFF2;margin:10px 0;" />
+
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Charges</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Amount</span><span id="rec-amt" class="tabular" style="font-weight:500;"></span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#3B444E;">Fee</span><span class="tabular" style="font-weight:500;">Rs. 0.00</span></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #ECEFF2;margin:10px 0;" />
+
+          <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;">
+            <span>Total Amount</span>
+            <span id="rec-total" class="tabular"></span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid #ECEFF2;margin:10px 0;" />
+
+          <div style="text-align:center;">
+            <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+              <span>Paid via</span>
+              <img src="/assets/aistudio/Refined_Charcoal_and_Green_E-Mark_4a68c0fa.webp" alt="Easypaisa" style="width:16px;height:16px;object-fit:contain;border-radius:999px;vertical-align:middle;" />
+              <strong style="color:var(--ink);">Easypaisa <span style="color:var(--green);">wallet</span></strong>
+            </div>
+            <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Demo Prototype Receipt</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-actions">
+        <button type="button" class="outline-pill" onclick="goScreen('home')">Back to Home</button>
+        <button type="button" class="outline-circle" onclick="shareReceipt()" aria-label="Share">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E242B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+        <button type="button" class="outline-circle" onclick="downloadReceiptPng()" aria-label="Download">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E242B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- SEND MONEY BOTTOM SHEET -->
+    <div id="send-sheet" class="sheet-backdrop" onclick="closeSendSheet()">
+      <div class="sheet-body" onclick="event.stopPropagation()">
+        <div style="width:40px;height:4px;background:#E2E8F0;border-radius:999px;margin:0 auto 16px;"></div>
+        <h2 style="font-size:19px;font-weight:700;text-align:center;">Send Money</h2>
+        <div class="sheet-grid">
+          <button type="button" class="sheet-card" onclick="startTransfer('Easypaisa Transfer')">
+            <img src="/assets/aistudio/Refined_Charcoal_and_Green_E-Mark_4a68c0fa.webp" alt="Easypaisa" style="width:36px;height:36px;object-fit:contain;border-radius:999px;" />
+            <span>Easypaisa</span>
+          </button>
+          <button type="button" class="sheet-card" onclick="startTransfer('Bank Transfer')"><span style="font-size:28px;">🏛</span><span>Bank</span></button>
+          <button type="button" class="sheet-card" onclick="startTransfer('Wallet Transfer')"><span style="font-size:28px;">👛</span><span>Wallet</span></button>
+          <button type="button" class="sheet-card" onclick="startTransfer('Raast Transfer')"><span style="font-size:28px;">⚡</span><span>Raast</span></button>
+          <button type="button" class="sheet-card" onclick="startTransfer('CNIC Transfer')"><span style="font-size:28px;">🪪</span><span>CNIC</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <style>
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+  </style>
+
+  <script>
+    const state = {
+      balance: 708.23,
+      hideBalance: false,
+      senderName: 'Muhammad Junaid',
+      senderNumber: '03251720800',
+      favourites: [
+        { name: 'Samreen Bibi', num: '03001234567', initials: 'SB', bg: '#F4F5F7', fg: '#1F262D' },
+        { name: 'Ehsan Khan', num: '03129876543', initials: 'EK', bg: '#E3F6EA', fg: '#0A7A40' },
+        { name: 'Muhammad Tahir', num: '03155462965', initials: 'MT', bg: '#F4F5F7', fg: '#1F262D' }
+      ],
+      transactions: [],
+      draft: { account: '', name: '', amountStr: '', message: '', saveFav: false },
+      activeTx: null
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('paypak_mobile_html_v1') || 'null');
+      if (saved) {
+        if (typeof saved.balance === 'number') state.balance = saved.balance;
+        if (Array.isArray(saved.transactions)) state.transactions = saved.transactions;
+        if (Array.isArray(saved.favourites)) state.favourites = saved.favourites;
+        if (saved.senderName) state.senderName = saved.senderName;
+        if (saved.senderNumber) state.senderNumber = saved.senderNumber;
+      }
+    } catch {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('paypak_mobile_html_v1', JSON.stringify({
+          balance: state.balance,
+          transactions: state.transactions,
+          favourites: state.favourites,
+          senderName: state.senderName,
+          senderNumber: state.senderNumber
+        }));
+      } catch {}
+    }
+
+    let audioCtx = null;
+    function unlockAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playChime() {
+      try {
+        const audio = new Audio('/assets/aistudio/lv_0_20261128233720_fdedb827.mp3');
+        audio.volume = 1.0;
+        audio.play().catch(() => {});
+      } catch {}
+    }
+
+    function fmt(n) {
+      return Number(n).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function renderHome() {
+      document.getElementById('home-balance').textContent = state.hideBalance ? 'Rs. •••••' : 'Rs. ' + fmt(state.balance);
+      document.getElementById('hide-bal-label').textContent = state.hideBalance ? 'Show Balance' : 'Hide Balance';
+      const wrap = document.getElementById('recent-list-wrap');
+      if (wrap) wrap.innerHTML = '';
+    }
+
+    function openTxReceipt(idx) {
+      state.activeTx = state.transactions[idx];
+      renderReceipt();
+      goScreen('receipt');
+    }
+
+    function toggleHideBalance() {
+      state.hideBalance = !state.hideBalance;
+      renderHome();
+    }
+
+    function addDemoBalance(amt) {
+      state.balance = Number((state.balance + amt).toFixed(2));
+      saveState();
+      renderHome();
+      showToast('Added Rs. ' + amt + ' demo funds');
+    }
+
+    function openProfileModal() {
+      const name = prompt('Sender Name:', state.senderName);
+      if (name && name.trim()) {
+        state.senderName = name.trim();
+        saveState();
+        showToast('Sender name updated');
+      }
+    }
+
+    function openSendSheet() { document.getElementById('send-sheet').classList.add('open'); }
+    function closeSendSheet() { document.getElementById('send-sheet').classList.remove('open'); }
+
+    function startTransfer(title) {
+      closeSendSheet();
+      document.getElementById('transfer-title').textContent = title;
+      state.draft = { account: '', name: '', amountStr: '', message: '', saveFav: false };
+      document.getElementById('input-account').value = '';
+      document.getElementById('input-name').value = '';
+      validateTransferInputs();
+      renderFavourites();
+      setTransferTab('send');
+      goScreen('transfer');
+    }
+
+    function renderFavourites() {
+      document.getElementById('favourites-row').innerHTML = state.favourites.map(f =>
+        `<button type="button" class="fav-item" onclick="pickFav('${f.num}', '${f.name.replace(/'/g, "\\'")}')">
+          <div class="fav-avatar ${state.draft.account === f.num ? 'selected' : ''}" style="background:${f.bg};color:${f.fg};">${f.initials}</div>
+          <span class="fav-name">${f.name}</span>
+        </button>`
+      ).join('');
+    }
+
+    function pickFav(num, name) {
+      document.getElementById('input-account').value = num;
+      document.getElementById('input-name').value = name;
+      validateTransferInputs();
+      renderFavourites();
+    }
+
+    function setInputMode(mode) {
+      document.getElementById('mode-mobile').classList.toggle('active', mode === 'mobile');
+      document.getElementById('mode-digital').classList.toggle('active', mode === 'digital');
+    }
+
+    function setTransferTab(tab) {
+      document.getElementById('tab-send').classList.toggle('active', tab === 'send');
+      document.getElementById('tab-history').classList.toggle('active', tab === 'history');
+      document.getElementById('transfer-send-pane').style.display = tab === 'send' ? 'flex' : 'none';
+      document.getElementById('transfer-history-pane').style.display = tab === 'history' ? 'block' : 'none';
+      if (tab === 'history') {
+        const pane = document.getElementById('transfer-history-pane');
+        pane.innerHTML = state.transactions.length === 0
+          ? '<p style="text-align:center;color:#64748B;padding:40px 0;font-size:14px;">No transfers yet.</p>'
+          : state.transactions.map((tx, idx) =>
+            `<button type="button" onclick="openTxReceipt(${idx})" style="width:100%;padding:12px 6px;display:flex;justify-content:space-between;text-align:left;border-bottom:1px solid #F1F5F9;">
+              <div><div style="font-weight:600;font-size:15px;">${tx.receiverName}</div><div class="tabular" style="font-size:12px;color:#64748B;">${tx.receiverAccount} · ${tx.dateTime}</div></div>
+              <div style="text-align:right;"><div class="tabular" style="font-weight:700;">Rs. ${fmt(tx.amount)}</div><div style="font-size:12px;color:var(--green);">View Receipt</div></div>
+            </button>`
+          ).join('');
+      }
+    }
+
+    function validateTransferInputs() {
+      state.draft.account = document.getElementById('input-account').value.trim();
+      state.draft.name = document.getElementById('input-name').value.trim();
+      const ok = state.draft.account.length >= 7 && state.draft.name.length >= 2;
+      document.getElementById('btn-transfer-next').disabled = !ok;
+      if (ok) {
+        document.getElementById('amount-pay-to').innerHTML = `Pay To: <strong>${state.draft.name} · ${state.draft.account}</strong>`;
+        document.getElementById('amount-balance').textContent = 'Rs. ' + fmt(state.balance);
+      }
+    }
+
+    function updateAmountUI() {
+      const disp = document.getElementById('amount-display');
+      const s = state.draft.amountStr;
+      disp.textContent = s || '0';
+      disp.style.color = s ? '#1A1F24' : '#8C95A0';
+      const val = parseFloat(s || '0');
+      const over = val > state.balance;
+      const valid = !isNaN(val) && val > 0 && !over;
+      document.getElementById('amount-error').style.display = over ? 'block' : 'none';
+      document.getElementById('amount-error').textContent = over ? 'Insufficient balance. Max: Rs. ' + fmt(state.balance) : '';
+      document.getElementById('btn-amount-next').disabled = !valid;
+    }
+
+    function pressKey(ch) {
+      let s = state.draft.amountStr;
+      if (ch === '.') {
+        if (s.includes('.')) return;
+        s = s === '' ? '0.' : s + '.';
+      } else {
+        if (s === '0') s = ch;
+        else {
+          if (s.includes('.') && s.split('.')[1].length >= 2) return;
+          if (s.replace('.', '').length >= 7) return;
+          s += ch;
+        }
+      }
+      state.draft.amountStr = s;
+      updateAmountUI();
+    }
+
+    function backspaceAmount() {
+      state.draft.amountStr = state.draft.amountStr.slice(0, -1);
+      updateAmountUI();
+    }
+
+    function clearAmount() {
+      state.draft.amountStr = '';
+      updateAmountUI();
+    }
+
+    function toggleMsgField() {
+      document.getElementById('btn-show-msg').style.display = 'none';
+      const inp = document.getElementById('input-msg');
+      inp.style.display = 'block';
+      inp.focus();
+    }
+
+    function goToConfirm() {
+      const val = parseFloat(state.draft.amountStr || '0');
+      if (isNaN(val) || val <= 0 || val > state.balance) return;
+      state.draft.message = document.getElementById('input-msg').value.trim();
+      document.getElementById('confirm-balance').textContent = 'Balance: Rs. ' + fmt(state.balance);
+      document.getElementById('confirm-receiver-name').textContent = state.draft.name;
+      document.getElementById('confirm-receiver-num').textContent = 'Account Number-' + state.draft.account;
+      document.getElementById('confirm-amt').textContent = 'Rs. ' + fmt(val);
+      document.getElementById('confirm-total').textContent = 'Rs. ' + fmt(val);
+      state.draft.saveFav = state.favourites.some(f => f.num === state.draft.account);
+      renderFavCheck();
+      goScreen('confirm');
+    }
+
+    function toggleFavCheck() {
+      state.draft.saveFav = !state.draft.saveFav;
+      renderFavCheck();
+    }
+
+    function renderFavCheck() {
+      const box = document.getElementById('fav-checkbox');
+      box.style.background = state.draft.saveFav ? 'var(--green)' : '#fff';
+      box.textContent = state.draft.saveFav ? '✓' : '';
+    }
+
+    function startSendTransaction() {
+      unlockAudio();
+      const overlay = document.getElementById('loading-overlay');
+      overlay.style.display = 'flex';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        const val = parseFloat(state.draft.amountStr);
+        const now = new Date();
+        const dateStr = `${now.getDate()} ${now.toLocaleString('en-US', { month: 'long' })} ${now.getFullYear()}, ${now.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}`;
+        const tx = {
+          transactionId: String(Math.floor(10000000000 + Math.random() * 89999999999)),
+          dateTime: dateStr,
+          receiverName: state.draft.name,
+          receiverAccount: state.draft.account,
+          senderName: state.senderName,
+          senderAccount: state.senderNumber,
+          amount: val
+        };
+        if (state.draft.saveFav && !state.favourites.some(f => f.num === tx.receiverAccount)) {
+          const words = tx.receiverName.split(/\s+/).filter(Boolean);
+          const initials = words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : tx.receiverName.slice(0, 2).toUpperCase();
+          state.favourites.unshift({ name: tx.receiverName, num: tx.receiverAccount, initials, bg: '#E3F6EA', fg: '#0A7A40' });
+        }
+        state.balance = Math.max(0, Number((state.balance - val).toFixed(2)));
+        state.transactions.unshift(tx);
+        state.activeTx = tx;
+        saveState();
+        renderHome();
+
+        goScreen('sending');
+        setTimeout(() => {
+          showSuccessSequence(tx);
+        }, 2400);
+      }, 650);
+    }
+
+    function showSuccessSequence(tx) {
+      document.getElementById('success-amt').textContent = 'Rs. ' + fmt(tx.amount);
+      document.getElementById('success-name').textContent = tx.receiverName;
+      document.getElementById('success-num').textContent = tx.receiverAccount;
+      const coin = document.getElementById('success-coin');
+      const plane = document.getElementById('success-plane');
+      const badgeImg = document.getElementById('success-badge-img');
+
+      coin.style.display = 'block';
+      coin.className = '';
+      coin.style.transform = 'rotateY(0deg)';
+      plane.style.display = 'none';
+      plane.className = '';
+      badgeImg.style.display = 'none';
+
+      renderReceipt();
+      goScreen('success');
+
+      setTimeout(() => {
+        coin.className = 'coin-flip';
+        plane.style.display = 'block';
+        plane.className = 'plane-exit';
+      }, 280);
+
+      setTimeout(() => {
+        coin.style.display = 'none';
+        plane.style.display = 'none';
+        badgeImg.style.display = 'block';
+        playChime();
+      }, 820);
+    }
+
+    function renderReceipt() {
+      const tx = state.activeTx;
+      if (!tx) return;
+      document.getElementById('rec-id').textContent = '#' + tx.transactionId;
+      document.getElementById('rec-date').textContent = tx.dateTime;
+      document.getElementById('rec-to-name').textContent = tx.receiverName;
+      document.getElementById('rec-to-num').textContent = tx.receiverAccount;
+      document.getElementById('rec-from-name').textContent = tx.senderName;
+      document.getElementById('rec-from-num').textContent = tx.senderAccount;
+      document.getElementById('rec-amt').textContent = 'Rs. ' + fmt(tx.amount);
+      document.getElementById('rec-total').textContent = 'Rs. ' + fmt(tx.amount);
+    }
+
+    function shareReceipt() {
+      const tx = state.activeTx;
+      if (!tx) return;
+      const txt = `PayPak Wallet Receipt\nTransaction ID: #${tx.transactionId}\nAmount: Rs. ${fmt(tx.amount)}\nSent to: ${tx.receiverName} (${tx.receiverAccount})\nDate: ${tx.dateTime}`;
+      if (navigator.share) {
+        navigator.share({ title: 'PayPak Receipt', text: txt }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Receipt copied')).catch(() => showToast('Receipt copied'));
+      }
+    }
+
+    function downloadReceiptPng() {
+      const tx = state.activeTx;
+      if (!tx) return;
+      const c = document.createElement('canvas');
+      c.width = 720; c.height = 960;
+      const x = c.getContext('2d');
+      x.fillStyle = '#E5F6EB'; x.fillRect(0, 0, 720, 960);
+      x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(40, 40, 640, 880, 24); x.fill();
+      x.fillStyle = '#DFBA63'; x.beginPath(); x.arc(360, 120, 44, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#00B156'; x.lineWidth = 8; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); x.moveTo(338, 120); x.lineTo(354, 136); x.lineTo(384, 104); x.stroke();
+      x.fillStyle = '#1A1F24'; x.font = 'bold 28px sans-serif'; x.textAlign = 'center';
+      x.fillText('Transaction Successful', 360, 198);
+      x.fillStyle = '#5A6470'; x.font = '18px sans-serif';
+      x.fillText('Money has been sent', 360, 230);
+      const row = (y, l, v, b) => {
+        x.textAlign = 'left'; x.fillStyle = b ? '#1A1F24' : '#3B444E'; x.font = (b ? 'bold ' : '') + '20px sans-serif'; x.fillText(l, 80, y);
+        x.textAlign = 'right'; x.fillStyle = '#1A1F24'; x.font = (b ? 'bold ' : '500 ') + '20px sans-serif'; x.fillText(v, 640, y);
+      };
+      row(296, 'Transaction ID', '#' + tx.transactionId);
+      row(340, 'Date & Time', tx.dateTime);
+      row(384, 'Funding Source', 'PayPak Wallet Account');
+      row(460, 'Sent to', tx.receiverName, true);
+      row(504, 'Account Number', tx.receiverAccount);
+      row(580, 'Sent by', tx.senderName, true);
+      row(624, 'Account Number', tx.senderAccount);
+      row(700, 'Amount', 'Rs. ' + fmt(tx.amount));
+      row(744, 'Fee', 'Rs. 0.00');
+      row(812, 'Total Amount', 'Rs. ' + fmt(tx.amount), true);
+      const a = document.createElement('a');
+      a.download = 'PayPak-Receipt-' + tx.transactionId + '.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast('Receipt saved as PNG');
+    }
+
+    function goScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
